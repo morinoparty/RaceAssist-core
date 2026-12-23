@@ -184,11 +184,20 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.MORINOPARTY_CI_AWS_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.MORINOPARTY_CI_AWS_SECRET_ACCESS_KEY }}
     steps:
-      # gradle-artifacts と (docs/ を変更した PR では) docs-artifacts を ./artifacts/<name> に取得する
-      - name: Download artifacts
+      # 名前を指定せずに取得すると、アーティファクトが 1 つだけのときは <name> のディレクトリが作られないので、
+      # gradle-artifacts と (docs/ を変更した PR では) docs-artifacts を別々に ./artifacts/<name> へ取得する
+      - name: Download Gradle artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          path: ./artifacts
+          name: gradle-artifacts
+          path: ./artifacts/gradle-artifacts
+
+      - name: Download docs artifacts
+        if: ${{ needs.build-docs.result == 'success' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-artifacts
+          path: ./artifacts/docs-artifacts
 
       # rclone の最新リリースを入れる (apt の 1.60 は R2 への転送で NotImplemented が多発する)。
       # 取得したバイナリは actions のキャッシュに保存され、アクション自体の更新は Dependabot が行う
